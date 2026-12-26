@@ -12,7 +12,7 @@ let tick = 0, noticeX = 0;
 const clears = store.get('clears') || {};
 
 const newState = (master) => ({ master, ch: 0, acts: 0, notice: false, aff: {}, met: {}, home: [], talked: {}, played: {}, items: {}, picked: {}, score: { push: 0, care: 0, lean: 0 }, flags: {}, log: [], tired: false,
-  flowers: 0, blooms: [], clock: 0, love: {}, dates: {}, dateCount: 0, answered: {}, naka: {}, recalled: {}, heard: false, lied: {},
+  flowers: 0, blooms: [], clock: 0, love: {}, dates: {}, dateCount: 0, spearLost: 0, answered: {}, naka: {}, recalled: {}, heard: false, lied: {},
   lost: null, helped: 0, tickets: 0,
   trip: Date.now(), dug: false, buried: null, napped: -1, dreams: 0, paired: -1, pairAgain: false, nakaDated: -1, ever: 0 });
 const save = () => { if (S && !S.done) store.set('save', S); };
@@ -626,7 +626,7 @@ function start() {
   const link = document.createElement('link');
   link.rel = 'stylesheet';
   link.href = 'https://fonts.googleapis.com/css2?family=DotGothic16&display=swap';
-  const all = [...new Set(JSON.stringify([OPT_TEXT, TIPS, MOVE_TEXT.title, RESIDENTS, PLANETS, ITEMS, MASTERS, VOICES, DREAMS, DATE_PLACES, DATE_TOPICS, DATES, BLOCKS, RECALL, RUMOR, LOST, PLAYS, PLAY_LINES, BOX_LINES, NAKA_DREAMS, STONE_VOICE, STONE, PAIR, PAIR_DONE, EVER, EVER_ANSWERS, EVER_OPEN, NAKA_PLACES, NAKA_SPOTS, NAKA_USUAL, '24じかん', ROOF, ROOF_TEXT, DECOR, DECOR_TEXT, String(DecorScene) + ZukanScene + friendNote + decorNote + FriendScene + EndsScene + PlacesScene]))].join('');
+  const all = [...new Set(JSON.stringify([OPT_TEXT, TIPS, SPEAR_SOFT, MOVE_TEXT.title, RESIDENTS, PLANETS, ITEMS, MASTERS, VOICES, DREAMS, DATE_PLACES, DATE_TOPICS, DATES, BLOCKS, RECALL, RUMOR, LOST, PLAYS, PLAY_LINES, BOX_LINES, NAKA_DREAMS, STONE_VOICE, STONE, PAIR, PAIR_DONE, EVER, EVER_ANSWERS, EVER_OPEN, NAKA_PLACES, NAKA_SPOTS, NAKA_USUAL, '24じかん', ROOF, ROOF_TEXT, DECOR, DECOR_TEXT, String(DecorScene) + ZukanScene + friendNote + decorNote + FriendScene + EndsScene + PlacesScene]))].join('');
   const ready = new Promise((ok) => { link.onload = () => document.fonts.load(FONT, all + UI_TEXT).then(ok, ok); link.onerror = ok; });
   document.head.append(link);
   Promise.race([ready, new Promise((ok) => setTimeout(ok, 3000))]).then(boot);

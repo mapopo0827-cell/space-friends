@@ -2,6 +2,8 @@ const BLOOM_TICKS = 30 * 60 * 60;
 const MAX_BLOOMS = 3;
 const SPEAR_TICKS = 15 * 60;
 const SPEAR_HP = 3;
+const SPEAR_EASE = [[1, 0.45], [1.3, 0.38], [1.65, 0.3], [2.1, 0.22]];
+const SPEAR_SOFT = '槍が、すこし 小降りに なって きた。';
 const BLOCK_RATE = 0.4;
 const MAX_LOVE = 6;
 
@@ -116,6 +118,7 @@ function drawSpear(x, y) {
 }
 function SpearScene(id, back, win) {
   const r = RESIDENTS[id], G = 190, level = Math.min(4, S.dates[id] || 0);
+  const ease = () => SPEAR_EASE[Math.min(S.spearLost || 0, SPEAR_EASE.length - 1)];
   let x, t, hp, hurt, spears, next, list, running;
   const reset = () => { x = 160; t = 0; hp = SPEAR_HP; hurt = 0; spears = []; next = 30; list = null; running = true; held.clear(); };
   reset();
@@ -123,7 +126,9 @@ function SpearScene(id, back, win) {
   const lose = () => {
     running = false;
     beep(110, 0.3, 0.05);
-    say([{ t: '槍だらけに なって しまった。……でも、花は ぶじだ。' }], () => {
+    const softer = (S.spearLost || 0) < SPEAR_EASE.length - 1;
+    S.spearLost = (S.spearLost || 0) + 1; save();
+    say([{ t: '槍だらけに なって しまった。……でも、花は ぶじだ。' }, ...(softer ? [{ t: SPEAR_SOFT }] : [])], () => {
       list = List([{ t: 'もういちど 走る' }, { t: '今日は やめる' }], (it, i) => (i ? go(back()) : reset()), () => go(back()));
     });
   };
@@ -143,9 +148,9 @@ function SpearScene(id, back, win) {
       x = Math.min(306, Math.max(14, x + (held.has('right') - held.has('left')) * 2.4));
       const done = t / SPEAR_TICKS;
       if (--next <= 0 && t < SPEAR_TICKS - 60) {
-        const at = Math.random() < 0.45 ? x + (Math.random() - 0.5) * 30 : 12 + Math.random() * 296;
+        const at = Math.random() < ease()[1] ? x + (Math.random() - 0.5) * 30 : 12 + Math.random() * 296;
         spears.push({ x: Math.min(308, Math.max(12, at)), y: -30, stuck: 0 });
-        next = Math.max(13, 32 - level * 3 - done * 8);
+        next = Math.max(13, 32 - level * 3 - done * 8) * ease()[0];
       }
       for (const s of spears) {
         if (s.stuck) { s.stuck++; continue; }
@@ -154,7 +159,7 @@ function SpearScene(id, back, win) {
         if (s.y >= G + 4) { s.y = G + 4; s.stuck = s.stuck || 1; }
       }
       spears = spears.filter((s) => s.stuck < 26);
-      if (t >= SPEAR_TICKS) { running = false; beep(880, 0.15, 0.04); say([{ t: hp === SPEAR_HP ? 'ぜんぶ よけた！ 花は 1まいも ちって いない。' : `ふくに 槍が ${SPEAR_HP - hp}本 ささったまま、走りぬけた。` }], win); }
+      if (t >= SPEAR_TICKS) { running = false; S.spearLost = 0; beep(880, 0.15, 0.04); say([{ t: hp === SPEAR_HP ? 'ぜんぶ よけた！ 花は 1まいも ちって いない。' : `ふくに 槍が ${SPEAR_HP - hp}本 ささったまま、走りぬけた。` }], win); }
     },
     draw() {
       stars(60, 616, G);
