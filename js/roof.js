@@ -17,7 +17,7 @@ const BACKS = {
   nobbo: { fix: [[3, 5, 14, 8, 'bcd', 'a']], sink: 11 },
   implant: { fix: [[0, 4, 16, 3, 'kc', 'w']], sink: 7 },
   mimiko: { fix: [[3, 12, 16, 7, 'defghik', 'a'], [3, 4, 5, 5, 'c', 'a'], [12, 5, 5, 4, 'c', 'a']], put: [[9, 19, 'ffff'], [9, 20, 'ffff'], [10, 21, 'ff']], sink: 3 },
-  clara: { fix: [[2, 11, 16, 8, 'bcfgh', 'a']], sink: 3 },
+  clara: { fix: [[2, 11, 16, 9, 'bcfg', 'a']], sink: 3 },
   ufo: { fix: [[6, 4, 10, 5, 'fk', 'g']], sink: 2 },
   kame: { px: ['...aa...fffff.....', '..aaaa.fffffff....', '..aaaa.fffffff....', 'bbbbbbbbbbbbbbbbbb', 'bbbbbbbbbbbbbbbbbb', '.cccccccccccccccc.', '.ccdccdccdccdccdc.', '.cccccccccccccccc.', 'ccccdccdccdccdcccc', 'cccccccccccccccccc', 'ccdccdccdccdccdccc', 'cccccccccccccccccc', '..fff........fff..', '..fff........fff..'], sink: 2 },
 };

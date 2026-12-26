@@ -29,11 +29,6 @@ function makeCanvas(w, h) {
 }
 const rect = (x, y, w, h, c, g = ctx) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), w, h); };
 
-{
-  const { pal, px } = SPRITES.clara, key = (hex) => Object.keys(pal).find((k) => pal[k] === hex);
-  const plain = [key('#ff2858'), key('#d84890')], bottle = [key('#30a060'), key('#ffe8a0')], skin = key('#ff78b8');
-  SPRITES.claraPolite = { pal, px: px.map((row) => [...row.slice(0, 20)].map((c) => (plain.includes(c) ? skin : bottle.includes(c) ? '.' : c)).join('') + '....') };
-}
 const IMG = {};
 for (const id in SPRITES) {
   const { px, pal } = SPRITES[id];
