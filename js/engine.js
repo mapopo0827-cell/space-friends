@@ -139,7 +139,8 @@ canvas.addEventListener('pointerdown', (e) => {
 });
 
 let audio = null, muted = false;
-addEventListener('pointerup', () => { if (audio && audio.state === 'suspended') audio.resume(); });
+const wake = () => { if (audio && audio.state !== 'running') audio.resume().catch(() => {}); };
+for (const n of ['pointerup', 'touchend', 'click', 'keydown']) addEventListener(n, wake, true);
 function beep(freq, len = 0.04, vol = 0.03) {
   if (muted) return;
   try {
@@ -149,7 +150,7 @@ function beep(freq, len = 0.04, vol = 0.03) {
     v.gain.setValueAtTime(vol, t); v.gain.linearRampToValueAtTime(0, t + len);
     o.connect(v).connect(audio.destination);
     o.start(t); o.stop(t + len);
-  } catch { muted = true; }
+  } catch { /* 音が 出せない環境でも 遊べるようにする */ }
 }
 
 const store = {
