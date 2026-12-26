@@ -43,6 +43,18 @@ function arrivals() {
   store.set('told', told);
   return lines;
 }
+const TIPS = {
+  map: { t: 'どこかの 星に、おりて みよう。だれか いるかも しれない。' },
+  notice: { who: 1, t: '「……だれかの 声だ。答えて あげよう。」' },
+  invite: { t: 'なかよく なれた。わたしの星に『さそう』ことが できそうだ。' },
+  flower: { who: 1, t: '「だれかに あげたら、よろこぶかな。」' },
+};
+const tipped = store.get('hint') || (clearedAny() || Object.keys(known).length || store.get('save') ? { map: 1, notice: 1, invite: 1, flower: 1 } : {});
+function tip(k) {
+  if (tipped[k]) return [];
+  tipped[k] = 1; store.set('hint', tipped);
+  return [{ ...TIPS[k] }];
+}
 const chapter = () => (S.ch === 3 && S.tired ? 2 : S.ch);
 const isPolite = (id) => id === 'clara' && (chapter() === 3 || chapter() === 4);
 const look = (id) => (isPolite(id) ? 'claraPolite' : id);
@@ -207,7 +219,7 @@ function MapScene() {
   return {
     song: null,
     roam: true,
-    enter() { i = Math.max(0, spots.findIndex((s) => s.id === S.at)); save(); say(arrivals()); },
+    enter() { i = Math.max(0, spots.findIndex((s) => s.id === S.at)); save(); say([...arrivals(), ...tip('map')]); },
     press(k) {
       if (k === 'left' || k === 'right') { i = (i + (k === 'left' ? spots.length - 1 : 1)) % spots.length; beep(440); live.textContent = spots[i].name; }
       if (k === 'a') pick();
@@ -298,7 +310,7 @@ function FieldScene(id) {
     if (near.type === 'lost') return go(LostScene(this));
     if (near.type === 'flower') {
       S.blooms = S.blooms.filter((f) => f !== near.f); S.flowers++; save();
-      return say([{ t: 'デートの花を つんだ。話しかけて『あげる』を えらぶと、だれかを デートに さそえる。' }]);
+      return say([{ t: 'デートの花を つんだ。話しかけて『あげる』を えらぶと、だれかを デートに さそえる。' }, ...tip('flower')]);
     }
     const { key, item } = near.d;
     S.picked[key] = 1; S.items[item] = (S.items[item] || 0) + 1; save();
@@ -413,6 +425,7 @@ function TalkScene(id, back) {
     if (boxReady(id)) items.push({ t: 'たからばこ', f: () => go(BoxScene(id, () => TalkScene(id, back))) });
     items.push({ t: 'またね', f: leave });
     list = List(items, (it) => it.f(), leave);
+    if (items.some((it) => it.f === invite)) say(tip('invite'));
   };
   function talk() {
     const first = !S.talked[id];
@@ -601,7 +614,7 @@ function frame(now) {
   rest = Math.min(rest + now - last, 100);
   last = now;
   let ran = false;
-  while (rest >= STEP) { rest -= STEP; tick++; if (scene.update && !dlg) scene.update(); fastForward(); dateClock(); ran = true; }
+  while (rest >= STEP) { rest -= STEP; tick++; if (scene.update && !dlg) scene.update(); if (S && S.notice && !noticeX && !dlg && scene.roam) say(tip('notice')); fastForward(); dateClock(); ran = true; }
   musicTick();
   if (ran) { rect(0, 0, W, H, '#000'); scene.draw(); if (dlg) drawDialog(); else drawToast(); }
   requestAnimationFrame(frame);
@@ -613,7 +626,7 @@ function start() {
   const link = document.createElement('link');
   link.rel = 'stylesheet';
   link.href = 'https://fonts.googleapis.com/css2?family=DotGothic16&display=swap';
-  const all = [...new Set(JSON.stringify([OPT_TEXT, MOVE_TEXT.title, RESIDENTS, PLANETS, ITEMS, MASTERS, VOICES, DREAMS, DATE_PLACES, DATE_TOPICS, DATES, BLOCKS, RECALL, RUMOR, LOST, PLAYS, PLAY_LINES, BOX_LINES, NAKA_DREAMS, STONE_VOICE, STONE, PAIR, PAIR_DONE, EVER, EVER_ANSWERS, EVER_OPEN, NAKA_PLACES, NAKA_SPOTS, NAKA_USUAL, '24じかん', ROOF, ROOF_TEXT, DECOR, DECOR_TEXT, String(DecorScene) + ZukanScene + friendNote + decorNote + FriendScene + EndsScene + PlacesScene]))].join('');
+  const all = [...new Set(JSON.stringify([OPT_TEXT, TIPS, MOVE_TEXT.title, RESIDENTS, PLANETS, ITEMS, MASTERS, VOICES, DREAMS, DATE_PLACES, DATE_TOPICS, DATES, BLOCKS, RECALL, RUMOR, LOST, PLAYS, PLAY_LINES, BOX_LINES, NAKA_DREAMS, STONE_VOICE, STONE, PAIR, PAIR_DONE, EVER, EVER_ANSWERS, EVER_OPEN, NAKA_PLACES, NAKA_SPOTS, NAKA_USUAL, '24じかん', ROOF, ROOF_TEXT, DECOR, DECOR_TEXT, String(DecorScene) + ZukanScene + friendNote + decorNote + FriendScene + EndsScene + PlacesScene]))].join('');
   const ready = new Promise((ok) => { link.onload = () => document.fonts.load(FONT, all + UI_TEXT).then(ok, ok); link.onerror = ok; });
   document.head.append(link);
   Promise.race([ready, new Promise((ok) => setTimeout(ok, 3000))]).then(boot);

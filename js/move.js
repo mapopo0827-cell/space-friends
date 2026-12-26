@@ -1,4 +1,4 @@
-const MOVE_KEYS = ['save', 'clears', 'known', 'told', 'naka', 'box', 'pair', 'stone', 'zukan', 'decor'];
+const MOVE_KEYS = ['save', 'clears', 'known', 'told', 'naka', 'box', 'pair', 'stone', 'zukan', 'decor', 'hint'];
 const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
 const crc = (s) => { let c = -1; for (let i = 0; i < s.length; i++) { c ^= s.charCodeAt(i); for (let k = 0; k < 8; k++) c = (c >>> 1) ^ (c & 1 ? 0xedb88320 : 0); } return ((c ^ -1) >>> 0).toString(16).padStart(8, '0'); };
 const squeeze = async (bytes, stream) => new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(stream)).arrayBuffer());
@@ -37,6 +37,7 @@ function cleanMove(raw) {
   const clears = pick(raw.clears, (k, v) => Object.hasOwn(MASTERS, k) && Array.isArray(v) && v.length);
   if (Object.keys(clears).length) out.clears = clears;
   for (const k of ['known', 'told']) if (isObj(raw[k])) out[k] = pick(raw[k], res);
+  if (isObj(raw.hint)) out.hint = pick(raw.hint, (k) => k in TIPS);
   for (const k of ['naka', 'pair']) if (isObj(raw[k])) out[k] = pick(raw[k], (id, v) => res(id) && num(v));
   if (Array.isArray(raw.box)) out.box = raw.box.filter((e) => isObj(e) && res(e.who) && num(e.trip) && (e.item == null || Object.hasOwn(ITEMS, e.item)));
   if (typeof raw.stone === 'string' && raw.stone.length <= 10) out.stone = raw.stone;
