@@ -107,13 +107,14 @@ function setSong(next) {
 }
 function musicTick() {
   if (!audio || audio.state !== 'running') return;
-  if (muted || !song) return stopSong();
-  const now = audio.currentTime;
+  if (opt.mute || !opt.music || !song) return stopSong();
+  const now = audio.currentTime, vol = MUSIC_VOL * OPT_VOL[opt.music];
   if (!songOut) {
     songOut = audio.createGain(); songOut.connect(audio.destination);
-    songOut.gain.setValueAtTime(0, now); songOut.gain.linearRampToValueAtTime(MUSIC_VOL, now + 0.6);
-    songAt.i = 0; songAt.t = now + 0.1;
+    songOut.gain.setValueAtTime(0, now); songOut.gain.linearRampToValueAtTime(vol, now + 0.6);
+    songAt.vol = vol; songAt.i = 0; songAt.t = now + 0.1;
   }
+  if (songAt.vol !== vol) { const g = songOut.gain; songAt.vol = vol; g.cancelScheduledValues(now); g.setValueAtTime(g.value, now); g.linearRampToValueAtTime(vol, now + 0.12); }
   if (songAt.t < now) songAt.t = now + 0.05;
   schedule(audio, songOut, song, songAt, now + 0.2, scene.duet || ((song === 'home' || song === 'ending') && S && nakaList().length > 0));
 }

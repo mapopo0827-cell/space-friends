@@ -70,7 +70,9 @@ function advance() {
 }
 function drawDialog(y = 172) {
   const p = dlg.pages[dlg.i];
-  if (tick % 2 === 0 && dlg.n < p.t.length) { dlg.n++; if (dlg.n % 3 === 0) beep(p.who ? 300 : 200, 0.02, 0.012); }
+  const gap = TEXT_GAP[opt.text];
+  if (!gap) dlg.n = p.t.length;
+  else if (tick % gap === 0 && dlg.n < p.t.length) { dlg.n++; if (dlg.n % (gap === 1 ? 6 : 3) === 0) beep(p.who ? 300 : 200, 0.02, 0.012); }
   box(8, y, 304, 60);
   let left = dlg.n;
   p.lines = p.lines || wrap(p.t, 262);
@@ -118,9 +120,11 @@ function TitleScene() {
   if (saved && MASTERS[saved.master]) items.push({ t: 'つづきから', id: 'load' });
   items.push({ t: clearedAny() ? 'つぎの 声を えらぶ' : 'はじめる', id: 'new' });
   if (clearedAny() || Object.keys(known).length) items.push({ t: 'ずかん', id: 'zukan' });
+  items.push({ t: OPT_TEXT.title, id: 'option' });
   let ready = !!audio;
   const list = List(items, (it) => {
     if (it.id === 'zukan') return go(ZukanScene(TitleScene));
+    if (it.id === 'option') return go(OptionScene(TitleScene));
     if (it.id === 'load') { S = { ...newState(saved.master), ...saved }; if (S.sweet) { bond(S.sweet); S.sweet = null; save(); } const k = onlyOne(S.naka, love); if (k) { const n = bonds[k] || 1; for (const o in bonds) delete bonds[o]; bonds[k] = n; store.set('naka', bonds); } go(MapScene()); }
     else if (saved && !asked) { asked = true; say([{ t: 'とちゅうの 旅が ある。新しく 始めると、その旅は きえる。' }, { t: 'それでも よければ、もういちど えらんでね。' }]); }
     else if (clearedAny()) go(VoiceScene());
@@ -140,7 +144,7 @@ function TitleScene() {
       rect(0, 128, W, 2, '#7a5cc0');
       ctx.drawImage(textImage('SpaceFriends', '#fff'), 160 - textWidth('SpaceFriends'), 42, (textWidth('SpaceFriends') + 2) * 2, 34);
       if (!ready) { if ((tick >> 5) & 1) text(A + 'を おしてね', 160, 172, YELLOW, 'center'); return; }
-      items.forEach((it, i) => { const y = 160 + i * 24; list.rects[i] = [90, y - 5, 140, 22]; text(it.t, 160, y, list.i === i ? YELLOW : '#fff', 'center'); if (list.i === i) cursor(148 - textWidth(it.t) / 2, y + 3); });
+      items.forEach((it, i) => { const y = items.length > 3 ? 146 + i * 22 : 160 + i * 24; list.rects[i] = [90, y - 5, 140, 22]; text(it.t, 160, y, list.i === i ? YELLOW : '#fff', 'center'); if (list.i === i) cursor(148 - textWidth(it.t) / 2, y + 3); });
     },
   };
 }
@@ -201,10 +205,12 @@ function MapScene() {
       if (k === 'left' || k === 'right') { i = (i + (k === 'left' ? spots.length - 1 : 1)) % spots.length; beep(440); live.textContent = spots[i].name; }
       if (k === 'a') pick();
       if (k === 'b') { beep(440); go(ZukanScene(MapScene)); }
+      if (k === 'up') { beep(440); go(OptionScene(MapScene)); }
       if (k === 'q') openNotice();
     },
     tap(x, y) {
       if (tapNotice(x, y)) return openNotice();
+      if (x > 200 && y > 148 && y < 172) return this.press('up');
       const n = at.findIndex(([a, b]) => Math.hypot(x - a, y - b) < 28);
       if (n >= 0) { if (n === i) pick(); else i = n; }
     },
@@ -223,6 +229,7 @@ function MapScene() {
       if (where) sprite('maigo', where[0], where[1] + 8 - ((tick >> 5) & 1));
       const id = spots[i].id;
       const who = id === 'home' ? S.home : locals(id).filter((r) => !S.home.includes(r));
+      text('↑：' + OPT_TEXT.title, 308, 156, GRAY, 'right');
       box(8, 172, 304, 60);
       text(spots[i].name, 20, 182, YELLOW);
       text(who.length ? '住人：' + who.map((r) => (S.met[r] ? RESIDENTS[r].short : '？？？')).join('、') : 'だれも いない。', 20, 200);
@@ -575,7 +582,7 @@ function EndingScene() {
 }
 
 onPress = (k) => {
-  if (k === 'm') { muted = !muted; return; }
+  if (k === 'm') { opt.mute = !opt.mute; saveOpt(); return; }
   if (dlg) { if (k === 'a' || k === 'b') advance(); return; }
   scene.press(k);
 };
@@ -599,7 +606,7 @@ function start() {
   const link = document.createElement('link');
   link.rel = 'stylesheet';
   link.href = 'https://fonts.googleapis.com/css2?family=DotGothic16&display=swap';
-  const all = [...new Set(JSON.stringify([RESIDENTS, PLANETS, ITEMS, MASTERS, VOICES, DREAMS, DATE_PLACES, DATE_TOPICS, DATES, BLOCKS, RECALL, RUMOR, LOST, PLAYS, PLAY_LINES, BOX_LINES, NAKA_DREAMS, STONE_VOICE, STONE, PAIR, PAIR_DONE, EVER, EVER_ANSWERS, EVER_OPEN, NAKA_PLACES, NAKA_SPOTS, NAKA_USUAL, '24じかん', ROOF, ROOF_TEXT, DECOR, DECOR_TEXT, String(DecorScene) + ZukanScene + friendNote + decorNote + FriendScene + EndsScene + PlacesScene]))].join('');
+  const all = [...new Set(JSON.stringify([OPT_TEXT, RESIDENTS, PLANETS, ITEMS, MASTERS, VOICES, DREAMS, DATE_PLACES, DATE_TOPICS, DATES, BLOCKS, RECALL, RUMOR, LOST, PLAYS, PLAY_LINES, BOX_LINES, NAKA_DREAMS, STONE_VOICE, STONE, PAIR, PAIR_DONE, EVER, EVER_ANSWERS, EVER_OPEN, NAKA_PLACES, NAKA_SPOTS, NAKA_USUAL, '24じかん', ROOF, ROOF_TEXT, DECOR, DECOR_TEXT, String(DecorScene) + ZukanScene + friendNote + decorNote + FriendScene + EndsScene + PlacesScene]))].join('');
   const ready = new Promise((ok) => { link.onload = () => document.fonts.load(FONT, all + UI_TEXT).then(ok, ok); link.onerror = ok; });
   document.head.append(link);
   Promise.race([ready, new Promise((ok) => setTimeout(ok, 3000))]).then(boot);

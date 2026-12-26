@@ -133,13 +133,15 @@ canvas.addEventListener('pointerdown', (e) => {
   onTap((e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height);
 });
 
-let audio = null, muted = false;
+let audio = null;
 const wake = () => { if (audio && audio.state !== 'running') audio.resume().catch(() => {}); };
 for (const n of ['pointerup', 'touchend', 'click', 'keydown']) addEventListener(n, wake, true);
 function beep(freq, len = 0.04, vol = 0.03) {
-  if (muted) return;
+  if (opt.mute) return;
   try {
     audio = audio || new AudioContext();
+    if (!opt.se) return;
+    vol *= OPT_VOL[opt.se];
     const o = audio.createOscillator(), v = audio.createGain(), t = audio.currentTime;
     o.type = 'square'; o.frequency.value = freq;
     v.gain.setValueAtTime(vol, t); v.gain.linearRampToValueAtTime(0, t + len);
@@ -153,3 +155,13 @@ const store = {
   set(key, v) { try { localStorage.setItem('spacefriends.' + key, JSON.stringify(v)); } catch { /* 保存できない環境でも遊べるようにする */ } },
   del(key) { try { localStorage.removeItem('spacefriends.' + key); } catch { /* 同上 */ } },
 };
+
+const OPT_MAX = 5, OPT_VOL = [0, 0.35, 0.65, 1, 1.35, 1.7];
+const TEXT_GAP = [4, 2, 1, 0];
+const opt = { music: 3, se: 3, text: 1, mute: false };
+{
+  const o = store.get('option') || {}, ok = (v, max) => Number.isInteger(v) && v >= 0 && v <= max;
+  for (const [k, max] of [['music', OPT_MAX], ['se', OPT_MAX], ['text', TEXT_GAP.length - 1]]) if (ok(o[k], max)) opt[k] = o[k];
+  opt.mute = o.mute === true;
+}
+const saveOpt = () => store.set('option', opt);
