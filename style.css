@@ -1,0 +1,19 @@
+html, body { margin: 0; height: 100%; height: 100dvh; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; background: #101010; color: #a8a8a8; overflow: hidden; }
+body { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; font: 14px/1.5 "Yu Gothic UI", "Hiragino Sans", sans-serif; touch-action: manipulation; }
+#screen { image-rendering: pixelated; background: #000; display: block; touch-action: none; }
+#help { margin: 0; }
+#pad { display: none; width: 100%; max-width: 480px; justify-content: space-between; align-items: center; padding: 0 20px; box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+#pad button { width: 56px; height: 56px; border: 2px solid #fff; background: #000; color: #fff; font-size: 18px; border-radius: 0; touch-action: none; }
+#pad button.on { background: #ffd83c; color: #000; }
+.cross { display: grid; grid-template-columns: repeat(3, 56px); grid-template-rows: repeat(3, 56px); }
+.cross [data-key=up] { grid-area: 1 / 2; }
+.cross [data-key=left] { grid-area: 2 / 1; }
+.cross [data-key=right] { grid-area: 2 / 3; }
+.cross [data-key=down] { grid-area: 3 / 2; }
+.ab { display: flex; gap: 16px; }
+.ab button { border-radius: 50% !important; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+@media (pointer: coarse) { #pad { display: flex; } #help { display: none; } }
+.wide #pad { position: fixed; inset: auto 0 12px; max-width: none; padding: 0 5px; pointer-events: none; }
+.wide #pad button { width: 48px; height: 48px; pointer-events: auto; }
+.wide .cross { grid-template-columns: repeat(3, 48px); grid-template-rows: repeat(3, 48px); }

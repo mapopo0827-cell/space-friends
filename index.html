@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SpaceFriends</title>
+<meta name="description" content="ドット絵の宇宙旅行ゲーム。小さな星に降りて歩き、クセの強い住人と話したり遊んだりして仲良くなり、自分の星に招く。ときどき届く質問に3択で答えると、結末が変わる。黒い画面に白い枠の、昔のRPG風の見た目。キーボードでもスマホのボタンでも遊べる。">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="screen" width="320" height="240" role="img" aria-label="ゲーム画面"></canvas>
+<div id="live" class="sr" aria-live="polite"></div>
+<div id="pad">
+  <div class="cross">
+    <button data-key="up" aria-label="上">▲</button>
+    <button data-key="left" aria-label="左">◀</button>
+    <button data-key="right" aria-label="右">▶</button>
+    <button data-key="down" aria-label="下">▼</button>
+  </div>
+  <div class="ab">
+    <button data-key="b" aria-label="もどる">B</button>
+    <button data-key="a" aria-label="決定・話す">A</button>
+  </div>
+</div>
+<p id="help">矢印キー：移動　Z / Enter：話す・決定　X：もどる　Q：しつもんを ひらく　M：音</p>
+<script src="js/sprites.js"></script>
+<script src="js/residents.js"></script>
+<script src="js/masters.js"></script>
+<script src="js/dates.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/datescene.js"></script>
+<script src="js/lost.js"></script>
+<script src="js/naka.js"></script>
+<script src="js/stone.js"></script>
+<script src="js/pair.js"></script>
+<script src="js/music.js"></script>
+<script src="js/roof.js"></script>
+<script src="js/decor.js"></script>
+<script src="js/game.js"></script>
+<script src="js/zukan.js"></script>
+<script>start();</script>
+</body>
+</html>
