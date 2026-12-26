@@ -59,25 +59,32 @@ function say(pages, done) {
   announce();
 }
 function announce() { live.textContent = dlg.pages[dlg.i].t; }
-function advance() {
+function advance(quiet) {
   const len = dlg.pages[dlg.i].t.length;
-  if (dlg.n < len) { dlg.n = len; return; }
-  beep(520);
+  if (dlg.n < len && !quiet) { dlg.n = len; return; }
+  if (!quiet) beep(520);
   if (++dlg.i < dlg.pages.length) { dlg.n = 0; announce(); return; }
   const done = dlg.done;
   dlg = null;
   if (done) done();
 }
+const HOLD_AT = 24, HOLD_STEP = 5;
+let holding = 0;
+function fastForward() {
+  if (!dlg || !(held.has('a') || held.has('b'))) { holding = 0; return; }
+  if (++holding > HOLD_AT && holding % HOLD_STEP === 0) advance(true);
+}
 function drawDialog(y = 172) {
   const p = dlg.pages[dlg.i];
   const gap = TEXT_GAP[opt.text];
-  if (!gap) dlg.n = p.t.length;
+  if (!gap || holding > HOLD_AT) dlg.n = p.t.length;
   else if (tick % gap === 0 && dlg.n < p.t.length) { dlg.n++; if (dlg.n % (gap === 1 ? 6 : 3) === 0) beep(p.who ? 300 : 200, 0.02, 0.012); }
   box(8, y, 304, 60);
   let left = dlg.n;
   p.lines = p.lines || wrap(p.t, 262);
   p.lines.forEach((l, i) => { text(l.slice(0, Math.max(0, left)), 20, y + 10 + i * 16, p.color || (p.who ? '#fff' : YELLOW)); left -= l.length; });
-  if (dlg.n >= p.t.length && (tick >> 4) & 1) { rect(294, y + 48, 7, 1, '#fff'); rect(295, y + 49, 5, 1, '#fff'); rect(296, y + 50, 3, 1, '#fff'); rect(297, y + 51, 1, 1, '#fff'); }
+  if (holding > HOLD_AT) { cursor(288, y + 47); cursor(293, y + 47); }
+  else if (dlg.n >= p.t.length && (tick >> 4) & 1) { rect(294, y + 48, 7, 1, '#fff'); rect(295, y + 49, 5, 1, '#fff'); rect(296, y + 50, 3, 1, '#fff'); rect(297, y + 51, 1, 1, '#fff'); }
 }
 
 function List(items, onPick, onBack) {
@@ -594,7 +601,7 @@ function frame(now) {
   rest = Math.min(rest + now - last, 100);
   last = now;
   let ran = false;
-  while (rest >= STEP) { rest -= STEP; tick++; if (scene.update && !dlg) scene.update(); dateClock(); ran = true; }
+  while (rest >= STEP) { rest -= STEP; tick++; if (scene.update && !dlg) scene.update(); fastForward(); dateClock(); ran = true; }
   musicTick();
   if (ran) { rect(0, 0, W, H, '#000'); scene.draw(); if (dlg) drawDialog(); else drawToast(); }
   requestAnimationFrame(frame);
@@ -606,7 +613,7 @@ function start() {
   const link = document.createElement('link');
   link.rel = 'stylesheet';
   link.href = 'https://fonts.googleapis.com/css2?family=DotGothic16&display=swap';
-  const all = [...new Set(JSON.stringify([OPT_TEXT, RESIDENTS, PLANETS, ITEMS, MASTERS, VOICES, DREAMS, DATE_PLACES, DATE_TOPICS, DATES, BLOCKS, RECALL, RUMOR, LOST, PLAYS, PLAY_LINES, BOX_LINES, NAKA_DREAMS, STONE_VOICE, STONE, PAIR, PAIR_DONE, EVER, EVER_ANSWERS, EVER_OPEN, NAKA_PLACES, NAKA_SPOTS, NAKA_USUAL, '24じかん', ROOF, ROOF_TEXT, DECOR, DECOR_TEXT, String(DecorScene) + ZukanScene + friendNote + decorNote + FriendScene + EndsScene + PlacesScene]))].join('');
+  const all = [...new Set(JSON.stringify([OPT_TEXT, MOVE_TEXT.title, RESIDENTS, PLANETS, ITEMS, MASTERS, VOICES, DREAMS, DATE_PLACES, DATE_TOPICS, DATES, BLOCKS, RECALL, RUMOR, LOST, PLAYS, PLAY_LINES, BOX_LINES, NAKA_DREAMS, STONE_VOICE, STONE, PAIR, PAIR_DONE, EVER, EVER_ANSWERS, EVER_OPEN, NAKA_PLACES, NAKA_SPOTS, NAKA_USUAL, '24じかん', ROOF, ROOF_TEXT, DECOR, DECOR_TEXT, String(DecorScene) + ZukanScene + friendNote + decorNote + FriendScene + EndsScene + PlacesScene]))].join('');
   const ready = new Promise((ok) => { link.onload = () => document.fonts.load(FONT, all + UI_TEXT).then(ok, ok); link.onerror = ok; });
   document.head.append(link);
   Promise.race([ready, new Promise((ok) => setTimeout(ok, 3000))]).then(boot);
