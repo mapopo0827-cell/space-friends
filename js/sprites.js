@@ -639,7 +639,7 @@ mimiko: {
     '...hhgfigakkaaaaahh...',
     '...hhaaaaaaaaaaaahh...',
     '....aaaaddffddaaaa....',
-    '..a..aaaaaaaaaaaa.....',
+    '..a..aaaaddddaaaa.....',
     '...aajjjjjjjjjjjja....',
     '....jjjjjjjjjjjjjja...',
     '....f.ffaffffaff.f....',
