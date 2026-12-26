@@ -20,7 +20,7 @@ const aff = (id) => S.aff[id] || 0;
 const master = () => MASTERS[S.master];
 const sender = () => (S.ch >= KNOWN_AT ? 'あの人' : 'だれか');
 const clearedAny = () => Object.keys(clears).length > 0;
-let showAll = !!store.get('all');
+let showAll = false;
 const known = store.get('known') || {};
 const told = store.get('told') || {};
 const UNLOCK_OF = Object.fromEntries(Object.entries(UNLOCKS).flatMap(([k, ids]) => ids.map((id) => [id, k])));
@@ -118,7 +118,7 @@ function TitleScene() {
   if (saved && MASTERS[saved.master]) items.push({ t: 'つづきから', id: 'load' });
   items.push({ t: clearedAny() ? 'つぎの 声を えらぶ' : 'はじめる', id: 'new' });
   if (clearedAny() || Object.keys(known).length) items.push({ t: 'ずかん', id: 'zukan' });
-  let secret = 0, ready = !!audio;
+  let ready = !!audio;
   const list = List(items, (it) => {
     if (it.id === 'zukan') return go(ZukanScene(TitleScene));
     if (it.id === 'load') { S = { ...newState(saved.master), ...saved }; if (S.sweet) { bond(S.sweet); S.sweet = null; save(); } const k = onlyOne(S.naka, love); if (k) { const n = bonds[k] || 1; for (const o in bonds) delete bonds[o]; bonds[k] = n; store.set('naka', bonds); } go(MapScene()); }
@@ -130,14 +130,11 @@ function TitleScene() {
     song: 'title',
     press(k) {
       if (!ready) { ready = true; beep(660, 0.1); if (k === 'a') return; }
-      secret = k === 'q' ? secret + 1 : 0;
-      if (secret === 5) { secret = 0; showAll = !showAll; store.set('all', showAll); beep(880, 0.12, 0.04); }
       list.press(k);
     },
     tap(x, y) { if (ready) list.tap(x, y); else this.press('a'); },
     draw() {
       stars(90, 4321);
-      if (showAll) text('確認用：全員 出る', 8, 8, GRAY);
       const line = RES_IDS.filter(present), loop = Math.max(400, line.length * 40);
       line.forEach((id, i) => { const x = (i * loop / line.length + tick * 0.25) % loop; sprite(id, x - 30, 128 - (((tick >> 4) + i) & 1) * 2); });
       rect(0, 128, W, 2, '#7a5cc0');
